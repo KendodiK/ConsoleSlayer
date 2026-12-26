@@ -279,7 +279,10 @@ namespace ConsoleSlayer
                             DemonMoveLogic(d);
                             break;
                         case Demon.DemonStateType.Attack:
-                            DemonAttackLogic(d);
+                            if (!CheckForWalls(d.Position, Player.Position))
+                            {
+                                DemonAttackLogic(d);
+                            }
                             break;
                     }
                 }
@@ -368,15 +371,21 @@ namespace ConsoleSlayer
                 {
                     foreach (int id in idsWithinDistance)
                     {
-                        int damage = CalculateDamage(Player, Position.Distance(map.Demons[id].Position, Player.Position));
-
-                        map.Demons[id].TakeDamage(damage);
-                        map.Demons[id].Damaged = true;
-
-                        if (!map.Demons[id].Alive)
+                        if (id < map.Demons.Count && map.Demons[id] != null)
                         {
-                            Player.AddCombatPoints(map.Demons[id].CombatPoints);
-                            CleanUpDemons();
+                            if (!CheckForWalls(Player.Position, map.Demons[id].Position))
+                            {
+                                int damage = CalculateDamage(Player, Position.Distance(map.Demons[id].Position, Player.Position));
+
+                                map.Demons[id].TakeDamage(damage);
+                                map.Demons[id].Damaged = true;
+
+                                if (!map.Demons[id].Alive)
+                                {
+                                    Player.AddCombatPoints(map.Demons[id].CombatPoints);
+                                    CleanUpDemons();
+                                }
+                            }
                         }
                     }
                 }
@@ -425,6 +434,60 @@ namespace ConsoleSlayer
             MusicPlayer.URL = musicFilePath;
             MusicPlayer.settings.setMode("loop", true);
             MusicPlayer.controls.play();
+        }
+    
+        private bool CheckForWalls(Position from, Position to)
+        {
+            // Digital Differential Analyzer (DDA) algorithm for line rasterization
+            int x0 = from.X;
+            int y0 = from.Y;
+            int x1 = to.X;
+            int y1 = to.Y;
+
+            // Calculate differences
+            int dx = x1 - x0;
+            int dy = y1 - y0;
+
+            // Determine number of steps
+            int steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+
+            if (steps == 0)
+            {
+                return false; // Same position, no wall check needed
+            }
+
+            // Calculate increments
+            float xIncrement = dx / (float)steps;
+            float yIncrement = dy / (float)steps;
+
+            // Start from the beginning position
+            float x = x0;
+            float y = y0;
+
+            // Check each point along the line
+            for (int i = 0; i <= steps; i++)
+            {
+                int currentX = (int)Math.Round(x);
+                int currentY = (int)Math.Round(y);
+
+                // Bounds check
+                if (currentX < 0 || currentY < 0 || currentX >= 20 || currentY >= 20)
+                {
+                    return true; // Out of bounds treated as wall
+                }
+
+                // Check if this position has a wall
+                if (cr.GetPictureBoxAtPosition(currentX, currentY)?.Name == "wall")
+                {
+                    return true; // Wall found in path
+                }
+
+                // Move to next point
+                x += xIncrement;
+                y += yIncrement;
+            }
+
+            return false; // No walls found in the path
         }
     }
 }

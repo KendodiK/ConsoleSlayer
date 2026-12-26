@@ -37,6 +37,15 @@ namespace ConsoleSlayer
             pictureBoxes[p.X, p.Y].Image = cs.Glyph;
         }
 
+        public PictureBox GetPictureBoxAtPosition(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= pictureBoxes.GetLength(0) || y >= pictureBoxes.GetLength(1))
+            {
+                return null;
+            }
+            return pictureBoxes[x, y];
+        }
+
         public void RenderGame(LivingItem l, int a = 0, int h = 0, bool tookDamage = false)
         {
             tookDamage = h > 0 && health > h;

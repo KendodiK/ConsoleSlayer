@@ -22,9 +22,13 @@ namespace ConsoleSlayer
                 {
                     ammo = value;
                 }
-                else
+                if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("Ammo must be greater than 0 and less than MaxAmmo.");
+                    ammo = 0;
+                }
+                if (value > MaxAmmo)
+                {
+                    ammo = MaxAmmo;
                 }
             }
         }
@@ -37,9 +41,13 @@ namespace ConsoleSlayer
                 {
                     health = value;
                 }
-                else
+                if (value < 0)
                 {
                     health = 0;
+                }
+                if (value > MaxHealth)
+                {
+                    health = MaxHealth;
                 }
             }
         }
